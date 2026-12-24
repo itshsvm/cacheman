@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c16">
+  <meta name="description" content="Cacheman is an experimental Rust-native in-memory data server with a Redis-style RESP2 subset.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cacheman — Rust-native in-memory data server">
+  <meta property="og:description" content="A lean asynchronous in-memory data server built with Rust and Tokio.">
+  <meta property="og:url" content="https://itshsvm.github.io/cacheman/">
+  <link rel="canonical" href="https://itshsvm.github.io/cacheman/">
+  <title>Cacheman — Rust-native in-memory data server</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080c16;
+      --panel: #101827;
+      --panel-strong: #0b1220;
+      --line: #24344b;
+      --muted: #aab8ca;
+      --text: #eef5ff;
+      --cyan: #61e6df;
+      --blue: #78a8ff;
+      --purple: #b49aff;
+      --warning: #ffd18a;
+      --content: 1120px;
+      --radius: 14px;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 75% -10%, #18345a 0, transparent 38%),
+        radial-gradient(ellipse at 0 35%, #102a35 0, transparent 30%),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 4px; }
+    .wrap { width: min(var(--content), calc(100% - 40px)); margin-inline: auto; }
+    .skip-link {
+      position: absolute; z-index: 10; top: 8px; left: 8px;
+      padding: 10px 14px; border-radius: 8px; background: var(--cyan);
+      color: #07121d; transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .site-header {
+      min-height: 76px; display: flex; align-items: center;
+      justify-content: space-between; gap: 24px;
+      border-bottom: 1px solid #ffffff12;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
+    .brand:hover { text-decoration: none; }
+    .logo {
+      display: grid; place-items: center; width: 37px; height: 37px;
+      border-radius: 12px; background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #06111c; font-weight: 950; box-shadow: 0 0 32px #61e6df40;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(12px, 2.5vw, 24px); color: var(--muted); font-size: 14px; }
+    .nav-links a { color: inherit; }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero {
+      padding-block: 94px 74px; display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+      gap: 54px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px;
+      border: 1px solid #61e6df55; border-radius: 99px; color: var(--cyan);
+      font-size: 12px; font-weight: 750; letter-spacing: .1em;
+      text-transform: uppercase; background: #61e6df0b;
+    }
+    .status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #ffb86b; box-shadow: 0 0 12px #ffb86b; }
+    h1 { margin: 24px 0 22px; font-size: clamp(48px, 7vw, 78px); line-height: 1.02; letter-spacing: -.065em; }
+    .gradient {
+      background: linear-gradient(100deg, #eafaff 0%, var(--cyan) 48%, var(--blue) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { max-width: 610px; color: #b8c5d6; font-size: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 46px; padding: 11px 18px; border: 1px solid var(--line);
+      border-radius: 10px; background: #ffffff08; color: var(--text); font-weight: 750;
+    }
+    .button:hover { text-decoration: none; border-color: #66809e; }
+    .button-primary { border: 0; background: linear-gradient(100deg, var(--cyan), var(--blue)); color: #07121d; }
+    .button-primary:hover { filter: brightness(1.08); }
+    .fine { margin-top: 18px; color: var(--muted); font-size: 12px; }
+
+    .terminal {
+      overflow: hidden; border: 1px solid #3a5572; border-radius: 17px;
+      background: var(--panel-strong);
+      box-shadow: 0 30px 100px #0008, 0 0 50px #61e6df10;
+    }
+    .terminal-head {
+      min-height: 43px; display: flex; align-items: center; gap: 7px;
+      padding-inline: 15px; border-bottom: 1px solid var(--line);
+      color: #91a2b8; font-size: 12px;
+    }
+    .terminal-dot { width: 8px; height: 8px; border-radius: 50%; background: #40516a; }
+    .terminal-name { margin-left: 8px; }
+    .terminal-body { overflow-x: auto; padding: 22px 20px 25px; color: #c8d7ea; font: 13px/2 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .prompt { color: var(--cyan); white-space: nowrap; }
+    .command { color: #f2f7ff; }
+    .output { color: #a4b5ca; }
+    .success { color: #8be6ae; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 72px; }
+    .stat { padding: 20px; border: 1px solid var(--line); border-radius: 13px; background: #ffffff05; }
+    .stat strong { display: block; font-size: 18px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    section { padding-block: 55px; border-top: 1px solid #ffffff12; }
+    .kicker { color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h2 { margin: 9px 0 12px; font-size: clamp(29px, 4vw, 42px); line-height: 1.12; letter-spacing: -.04em; }
+    h3 { margin: 9px 0 5px; font-size: 17px; }
+    .sub { max-width: 690px; color: var(--muted); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-top: 28px; }
+    .card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, #142033aa, #0c1422aa); }
+    .glyph { font-size: 22px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 25px; align-items: start; }
+    .tag { display: inline-block; margin: 3px 3px 3px 0; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; color: #c4d1e1; font-size: 11px; }
+    pre.code {
+      overflow-x: auto; margin: 0; padding: 19px 21px; border: 1px solid var(--line);
+      border-radius: 13px; background: #070c15; color: #cbd9ec;
+      font: 13px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+    .code-prompt { color: var(--cyan); }
+    .notice {
+      padding: 17px 19px; border: 1px solid #b98b4c66; border-radius: 12px;
+      background: #d99a2410; color: #f0dfc4; font-size: 14px;
+    }
+    .notice strong { color: var(--warning); }
+    .table-wrap { overflow-x: auto; margin-top: 22px; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #a8b9ce; font-weight: 650; white-space: nowrap; }
+    td:first-child { color: #9cece6; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .site-footer {
+      display: flex; justify-content: space-between; gap: 20px;
+      padding-block: 35px 55px; color: var(--muted); font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; padding-top: 65px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(var(--content), calc(100% - 32px)); }
+      .site-header { min-height: 68px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 9px; padding-block: 12px; }
+      .nav-links { gap: 14px; font-size: 13px; }
+      .feature-grid, .stats { grid-template-columns: 1fr; }
+      .stats { margin-bottom: 48px; }
+      .hero { padding-block: 54px 50px; gap: 35px; }
+      h1 { font-size: clamp(44px, 13vw, 58px); }
+      .lead { font-size: 16px; }
+      .site-footer { display: block; }
+      .site-footer span { display: block; margin-top: 7px; }
+      section { padding-block: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="wrap site-header">
+    <a class="brand" href="#" aria-label="Cacheman home"><span class="logo" aria-hidden="true">C</span> cacheman</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#commands">Commands</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="https://github.com/itshsvm/cacheman" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Experimental · v3 development</div>
+        <h1>Cache at the<br><span class="gradient">speed of Rust.</span></h1>
+        <p class="lead">A lean, asynchronous in-memory data server built with Rust and Tokio. Redis-style protocol foundations, practical cache primitives, and a roadmap toward deeper compatibility.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#quickstart">Get started <span aria-hidden="true">&nbsp;→</span></a>
+          <a class="button" href="https://github.com/itshsvm/cacheman" target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">&nbsp;↗</span></a>
+        </div>
+        <p class="fine">Open source · Rust 2021 · RESP2 subset · MIT License</p>
+      </div>
+
+      <div class="terminal" role="img" aria-label="Example Redis CLI session showing PING, SET, INCR, and GET commands">
+        <div class="terminal-head" aria-hidden="true">
+          <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+          <span class="terminal-name">redis-cli — localhost:6380</span>
+        </div>
+        <div class="terminal-body" aria-hidden="true">
+          <div><span class="prompt">127.0.0.1:6380&gt;</span> <span class="command">PING</span></div>
+          <div class="success">PONG</div>
+          <div><span class="prompt">127.0.0.1:6380&gt;</span> <span class="command">SET visits 41</span></div>
+          <div class="success">OK</div>
+          <div><span class="prompt">127.0.0.1:6380&gt;</span> <span class="command">INCR visits</span></div>
+          <div class="output">(integer) 42</div>
+          <div><span class="prompt">127.0.0.1:6380&gt;</span> <span class="command">GET visits</span></div>
+          <div class="output">"42"</div>
+          <br>
+          <div class="output"># A small surface. A serious systems project.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap stats" aria-label="Project characteristics">
+      <div class="stat"><strong>Rust + Tokio</strong><span>Async networking foundation</span></div>
+      <div class="stat"><strong>RESP2 subset</strong><span>Redis-style client protocol</span></div>
+      <div class="stat"><strong>Persistence base</strong><span>AOF append and replay foundation</span></div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="kicker">Built for the next layer</div>
+        <h2>Small core. Clear direction.</h2>
+        <p class="sub">Cacheman prioritizes a readable systems foundation and measurable behavior over unverified performance promises.</p>
+        <div class="feature-grid">
+          <article class="card"><div class="glyph" aria-hidden="true">⚡</div><h3>Async by default</h3><p>Tokio-powered TCP connections and asynchronous command handling.</p></article>
+          <article class="card"><div class="glyph" aria-hidden="true">⌁</div><h3>RESP foundations</h3><p>RESP2 simple strings, errors, integers, bulk strings, and arrays for supported commands.</p></article>
+          <article class="card"><div class="glyph" aria-hidden="true">◷</div><h3>Expiration</h3><p>TTL-aware values, expiry operations, and periodic cleanup.</p></article>
+          <article class="card"><div class="glyph" aria-hidden="true">▤</div><h3>AOF foundation</h3><p>Append-only command logging with startup replay; durability hardening remains on the roadmap.</p></article>
+          <article class="card"><div class="glyph" aria-hidden="true">⇄</div><h3>Pub/Sub</h3><p>In-process channel broadcasting for basic publish/subscribe workflows.</p></article>
+          <article class="card"><div class="glyph" aria-hidden="true">⌑</div><h3>Operational basics</h3><p>Optional TLS, shared-secret authentication, structured logs, and basic INFO counters.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="wrap two-col">
+        <div>
+          <div class="kicker">Quick start</div>
+          <h2>Up and running in minutes.</h2>
+          <p class="sub">Build with stable Rust, start the server, then connect with redis-cli on the default local port.</p>
+          <p><span class="tag">Rust stable</span><span class="tag">Cargo</span><span class="tag">redis-cli optional</span></p>
+        </div>
+        <pre class="code"><code><span class="code-prompt">$</span> git clone https://github.com/itshsvm/cacheman.git
+<span class="code-prompt">$</span> cd cacheman
+<span class="code-prompt">$</span> cargo build --release
+<span class="code-prompt">$</span> cargo run --release
+
+<span class="code-prompt">$</span> redis-cli -p 6380
+127.0.0.1:6380&gt; PING
+<span class="success">PONG</span>
+127.0.0.1:6380&gt; SET hello world
+<span class="success">OK</span></code></pre>
+      </div>
+    </section>
+
+    <section id="commands">
+      <div class="wrap">
+        <div class="kicker">Command surface</div>
+        <h2>Useful primitives, honestly scoped.</h2>
+        <p class="sub">The current development build supports a subset of common string and server commands. It is not a complete Redis implementation.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Area</th><th scope="col">Commands</th><th scope="col">Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Strings</td><td>GET, SET, MGET, MSET, APPEND</td><td>String values</td></tr>
+              <tr><td>Counters</td><td>INCR, DECR, INCRBY, DECRBY</td><td>Integer string operations</td></tr>
+              <tr><td>Keys</td><td>DEL, EXISTS, TTL, EXPIRE, PERSIST, KEYS</td><td>KEYS pattern matching not implemented</td></tr>
+              <tr><td>Messaging</td><td>PUBLISH, SUBSCRIBE</td><td>Basic in-process Pub/Sub</td></tr>
+              <tr><td>Server</td><td>PING, AUTH, INFO, QUIT</td><td>Basic operational interface</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap two-col">
+        <div>
+          <div class="kicker">Current status</div>
+          <h2>Experimental, by design.</h2>
+          <p class="sub">The project is under active development. Compatibility, durability, and performance claims must be earned through automated tests and reproducible benchmarks.</p>
+        </div>
+        <aside class="notice">
+          <strong>Important:</strong> Cacheman is not production-ready and is not a drop-in Redis replacement. AOF crash guarantees are not fully validated; replication is currently an initial Cacheman-native snapshot only. Keep the default loopback bind unless you understand the security implications.
+        </aside>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <div class="kicker">Roadmap</div>
+        <h2>From cache server to data platform.</h2>
+        <div class="feature-grid">
+          <article class="card"><h3>01 · Compatibility</h3><p>Broader RESP coverage, command semantics, and client compatibility tests.</p></article>
+          <article class="card"><h3>02 · Data engine</h3><p>Hash, List, Set, Sorted Set, atomicity, and transactions.</p></article>
+          <article class="card"><h3>03 · Durability</h3><p>Verified AOF recovery, fsync policies, compaction, and RDB snapshots.</p></article>
+          <article class="card"><h3>04 · Scale</h3><p>Continuous replication, offsets, resynchronization, and cluster design.</p></article>
+          <article class="card"><h3>05 · Security</h3><p>ACLs, resource limits, audit trails, and hardened connection handling.</p></article>
+          <article class="card"><h3>06 · Evidence</h3><p>Stress suites, compatibility matrix, and repeatable Redis benchmarks.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <span>© 2026 Cacheman contributors · MIT License</span>
+    <span>Built with Rust 🦀 · <a href="https://github.com/itshsvm/cacheman/blob/main/README.md">README</a></span>
+  </footer>
+</body>
+</html>

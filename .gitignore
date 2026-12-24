@@ -1,0 +1,7 @@
+/target/
+/data/
+*.aof
+.env
+*.pem
+*.key
+.DS_Store
